@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido Especial ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Simulador de Tela de Celular */
+        .phone-container {
+            width: 360px;
+            height: 740px;
+            background: linear-gradient(135deg, #bd1c1c, #6b0c0c);
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            border: 12px solid #333;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        /* Notificação de Câmera (Dynamic Island fake) */
+        .notch {
+            width: 110px;
+            height: 30px;
+            background-color: #333;
+            border-radius: 20px;
+            margin: 0 auto 20px auto;
+        }
+
+        .screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .step {
+            display: none;
+            width: 100%;
+            height: 100%;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .step.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Estilização dos Elementos */
+        .emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+            user-select: none;
+        }
+
+        h2 {
+            font-size: 22px;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hint {
+            font-size: 14px;
+            color: #ffcccc;
+            margin-bottom: 10px;
+            font-weight: bold;
+            height: 20px;
+        }
+
+        /* Botões */
+        .btn-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            justify-content: center;
+            position: relative;
+            height: 50px;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+        }
+
+        .btn-yes, .btn-next {
+            background-color: #fff;
+            color: #bd1c1c;
+        }
+
+        .btn-yes:hover, .btn-next:hover {
+            transform: scale(1.05);
+            background-color: #ffe6e6;
+        }
+
+        .btn-no {
+            background-color: #333;
+            color: #fff;
+            position: absolute;
+        }
+
+        /* Formulários e Opções */
+        input, select {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: none;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        .option-card {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .option-card:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .option-card.selected {
+            background-color: white;
+            color: #bd1c1c;
+            font-weight: bold;
+            transform: scale(1.05);
+        }
+
+        /* Corações de fundo flutuando */
+        .heart {
+            position: absolute;
+            color: rgba(0, 0, 0, 0.2);
+            pointer-events: none;
+            animation: float Up 4s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(700px) scale(0); opacity: 0; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="notch"></div>
+        <div class="screen">
+            
+            <div class="step active" id="step1">
+                <div class="hint" id="hint-text"></div>
+                <div class="emoji" id="emoji1">🥺</div>
+                <h2>  Marianny Você aceitaria ir à um date comigo?</h2>
+                <div class="btn-container" id="btn-container-1">
+                    <button class="btn-yes" onclick="nextStep(2)">Sim</button>
+                    <button class="btn-no" id="btn-no" onmouseover="fleeButton()" onclick="fleeButton()">Não</button>
+                </div>
+            </div>
+
+            <div class="step" id="step2">
+                <div class="emoji">😃</div>
+                <h2>Você disse sim?</h2>
+                <p style="margin-bottom: 20px; font-size: 14px;">Eu já estava esperando você dizer não kkkk</p>
+                <button class="btn-next" onclick="nextStep(3)">Próximo 👉</button>
+            </div>
+
+            <div class="step" id="step3">
+                <div class="emoji">📅</div>
+                <h2>Quando você tá livre?</h2>
+                <input type="date" id="date-input">
+                <select id="time-input">   
+                    <option value="15:00">15:00</option>
+                    <option value="16:00">16:00</option>
+                   <option value="17:00">17:00</option>
+                    <option value="18:00">18:00</option>
+                    <option value="19:00" selected>19:00</option>
+                    <option value="20:00">20:00</option>
+                    <option value="21:00">21:00</option>
+                </select>
+                <button class="btn-next" style="margin-top: 20px;" onclick="nextStep(4)">Selecionar Data 💙</button>
+            </div>
+
+            <div class="step" id="step4">
+                <div class="emoji">🍕</div>
+                <h2>O que tá afim?</h2>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption(this, 'food')">🍔 Leo Burguer</div>
+                    <div class="option-card" onclick="selectOption(this, 'food')">🍨 Tropical</div>
+                    <div class="option-card" onclick="selectOption(this, 'food')">🎥 cinema</div>
+                    <div class="option-card" onclick="selectOption(this, 'food')">🍕 Pizza</div>
+                </div>
+                <button class="btn-next" onclick="nextStep(5)">Bora! 💙</button>
+            </div>
+
+            <div class="step" id="step5">
+                <div class="emoji">☀️</div>
+                <h2>O que agente faz primeiro?</h2>
+                <div class="options-grid">
+                    <div class="option-card" onclick="selectOption(this, 'vibe')">💬 Conversa</div>
+                    <div class="option-card" onclick="selectOption(this, 'vibe')">🎬 Cinema</div>
+                    <div class="option-card" onclick="selectOption(this, 'vibe')">🌳 Anda NoParque</div>
+                    <div class="option-card" onclick="selectOption(this, 'vibe')">🏖️ Anda Na Praia</div>
+                </div>
+                <button class="btn-next" onclick="finishAll()">Isso parece legal! 💙</button>
+            </div>
+
+            <div class="step" id="step6">
+                <div class="emoji">🐧</div>
+                <h2>Tô contigo, gatinha.</h2>
+                <p style="margin-bottom: 20px;">Fica pronta que eu vou te buscar ☁️</p>
+                <div style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 15px; text-align: left; width: 90%;">
+                    <p id="summary-date">📅 --/--/---- às --:--</p>
+                    <p id="summary-food">🍔 ----</p>
+                    <p id="summary-vibe">☀️ ----</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Configuração inicial da data padrão para hoje
+        document.getElementById('date-input').valueAsDate = new Date();
+
+        let currentStep = 1;
+        let selectedFood = "";
+        let selectedVibe = "";
+        let fleeCount = 0;
+
+        const hints = ["PENSA BEM...", "POR FAVOR!!", "SÉRIO ISSO?", "NÃO VALE TRAPACEAR!"];
+        const emojis = ["🥺", "😢", "😭", "😡"];
+
+        // Lógica para fazer o botão "Não" fugir e mudar os textos
+        function fleeButton() {
+            const btnNo = document.getElementById('btn-no');
+            const hintText = document.getElementById('hint-text');
+            const emoji1 = document.getElementById('emoji1');
+            
+            // Mudar textos de desespero baseado em quantas vezes tentou clicar
+            hintText.innerText = hints[fleeCount % hints.length];
+            emoji1.innerText = emojis[fleeCount % emojis.length];
+            fleeCount++;
+
+            // Gerar posições aleatórias dentro do limite da tela do "celular"
+            // Descontando o tamanho do botão para não sumir da tela
+            const x = Math.random() * (300 - 100);
+            const y = (Math.random() * 200) - 100; // Varia para cima e para baixo
+
+            btnNo.style.left = `${x}px`;
+            btnNo.style.top = `${y}px`;
+        }
+
+        // Avançar as telas
+        function nextStep(stepNumber) {
+            document.getElementById(`step${currentStep}`).classList.remove('active');
+            document.getElementById(`step${stepNumber}`).classList.add('active');
+            currentStep = stepNumber;
+        }
+
+        // Seleção de cards (Comida e Vibe)
+        function selectOption(element, type) {
+            // Remove seleção anterior do mesmo grupo
+            const siblings = element.parentNode.children;
+            for (let sibling of siblings) {
+                sibling.classList.remove('selected');
+            }
+            // Seleciona o atual
+            element.classList.add('selected');
+            
+            if(type === 'food') selectedFood = element.innerText;
+            if(type === 'vibe') selectedVibe = element.innerText;
+        }
+
+        // Finaliza e monta o resumo
+        function finishAll() {
+            const dateVal = document.getElementById('date-input').value;
+            const timeVal = document.getElementById('time-input').value;
+            
+            // Formatando a data padrão americana para BR (DD/MM/AAAA)
+            const dateObj = new Date(dateVal + 'T00:00:00');
+            const formattedDate = dateObj.toLocaleDateString('pt-BR');
+
+            document.getElementById('summary-date').innerText = `📅 ${formattedDate} às ${timeVal}`;
+            document.getElementById('summary-food').innerText = selectedFood ? selectedFood : "🍕 O que você quiser";
+            document.getElementById('summary-vibe').innerText = selectedVibe ? selectedVibe : "🏖️ Surpresa";
+
+            nextStep(6);
+        }
+
+        // Gerador de corações pretos/escuros flutuando ao fundo igual ao vídeo
+        function createHearts() {
+            const container = document.querySelector('.phone-container');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerText = '🖤';
+                heart.style.left = Math.random() * 320 + 'px';
+                heart.style.fontSize = Math.random() * 15 + 10 + 'px';
+                heart.style.animationDuration = Math.random() * 2 + 3 + 's';
+                container.appendChild(heart);
+
+                setTimeout(() => { heart.remove(); }, 5000);
+            }, 400);
+        }
+        createHearts();
+    </script>
+</body>
+</html>
